@@ -140,9 +140,13 @@
   const carousel = v => !!v.closest('li')?.parentElement?.querySelector(':scope > li ~ li');
   // Single post / Reel page or the post dialog: Instagram has its own next/previous there.
   const singlePost = v => !!v.closest('[role="dialog"]') || stories() || /^\/(?:[\w.]+\/)?(p|reel|tv)\//.test(location.pathname);
+  // Grid tiles (search, explore, hashtag, profile grids) play muted hover previews. Those aren't reels to control:
+  // a click on them must open the post, so leave them to Instagram. Post dialogs opened from a grid are fine.
+  const GRID_RE = /^\/(?:explore\/|(?!reels\/|direct\/|stories\/|accounts\/)[\w.]+\/(?:reels\/|tagged\/|saved\/[^/]*\/?)?$)/;
+  const preview = v => !v.closest('[role="dialog"]') && (!!v.closest('a[href]') || GRID_RE.test(location.pathname));
   function live() {
     const out = [];
-    for (const v of videos) if (v.isConnected) out.push(v); else videos.delete(v);
+    for (const v of videos) if (!v.isConnected) videos.delete(v); else if (!preview(v)) out.push(v);
     return out;
   }
   function mainVideo() {
