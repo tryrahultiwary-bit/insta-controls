@@ -122,7 +122,15 @@
       const c = e.getBoundingClientRect();
       l = Math.max(l, c.left); t = Math.max(t, c.top); rt = Math.min(rt, c.right); b = Math.min(b, c.bottom);
     }
-    return rt - l > 1 && b - t > 1 ? { left: l, top: t, right: rt, bottom: b, width: rt - l, height: b - t } : null;
+    if (rt - l <= 1 || b - t <= 1) return null;
+    // Carousel slides: also check what's actually drawn at the middle. If it isn't this slide, the slide is off
+    // screen however the track is moved (transform, scroll, clip-path), so no rect can put the bar beside the post.
+    const li = carousel(v) && v.closest('li');
+    if (li) {
+      const h = document.elementFromPoint((l + rt) / 2, (t + b) / 2);
+      if (h && h !== host && !li.contains(h)) return null;
+    }
+    return { left: l, top: t, right: rt, bottom: b, width: rt - l, height: b - t };
   }
   function visibleArea(v) {
     const r = visibleRect(v);
